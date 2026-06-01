@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inventory Intelligence System — Rishabh Anand</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede6;
+    --muted: #888;
+    --accent: #c8f542;
+    --accent2: #42c8f5;
+    --accent3: #f5a442;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Syne', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(13,13,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 14px; color: var(--accent); letter-spacing: 0.05em; text-decoration: none; }
+  .nav-back { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+  .nav-back:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .proj-hero {
+    padding: 8rem 2.5rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-meta-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+    padding: 4px 12px; border-radius: 4px;
+  }
+  .badge-area { background: rgba(200,245,66,0.08); color: var(--accent); border: 1px solid rgba(200,245,66,0.2); }
+  .badge-type { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+  .badge-demo { background: rgba(66,200,245,0.08); color: var(--accent2); border: 1px solid rgba(66,200,245,0.2); }
+  .badge-nb { background: rgba(245,164,66,0.08); color: var(--accent3); border: 1px solid rgba(245,164,66,0.2); }
+
+  .proj-title { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 400; line-height: 1.1; margin-bottom: 1.5rem; }
+  .proj-title em { font-style: italic; color: var(--accent); }
+  .proj-subtitle { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin-bottom: 2rem; line-height: 1.8; }
+  .proj-subtitle strong { color: var(--text); }
+
+  .proj-cta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.75rem; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; font-family: var(--font-sans);
+    text-decoration: none; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover { background: #d9ff55; }
+  .btn-outline { background: transparent; border: 1px solid var(--border-hover); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface); padding: 1.25rem 1.5rem;
+  }
+  .stat-cell .num { font-family: var(--font-display); font-size: 1.75rem; color: var(--accent); }
+  .stat-cell .lbl { font-size: 12px; color: var(--muted); margin-top: 0.25rem; font-family: var(--font-mono); }
+
+  /* ── CONTENT ── */
+  .proj-content { max-width: 900px; margin: 0 auto; padding: 0 2.5rem; }
+  .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; margin: 4rem 0; align-items: start; }
+
+  h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-bottom: 1.25rem; }
+  h3 { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; font-size: 12px; }
+  p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+  p strong { color: var(--text); }
+
+  /* ── SECTION BLOCKS ── */
+  .block { margin: 3rem 0; }
+  .block-label {
+    font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── DEMO BOX ── */
+  .demo-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin: 3rem 0;
+  }
+  .demo-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  .demo-header-left { display: flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+  .demo-title { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 0.75rem; }
+  .demo-embed {
+    width: 100%; min-height: 500px;
+    background: #111;
+    display: flex; align-items: center; justify-content: center;
+    border: none;
+    position: relative;
+  }
+  .demo-placeholder {
+    text-align: center; padding: 3rem;
+  }
+  .demo-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .demo-placeholder p { color: var(--muted); font-size: 14px; margin-bottom: 1.5rem; }
+  iframe.live-demo { width: 100%; min-height: 500px; border: none; }
+
+  /* ── RESULTS GRID ── */
+  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+  }
+  .result-card .metric { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
+  .result-card .metric-label { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-top: 0.25rem; }
+  .result-card .metric-context { font-size: 12px; color: var(--muted); margin-top: 0.5rem; }
+
+  /* ── VISUALIZATION AREA ── */
+  .viz-container {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 0; overflow: hidden;
+    margin: 1.5rem 0;
+  }
+  .viz-tab-bar {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .viz-tab {
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 0.75rem 1.25rem; border: none; background: transparent;
+    color: var(--muted); cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .viz-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .viz-tab:hover:not(.active) { color: var(--text); }
+  .viz-panel { display: none; padding: 1.5rem; }
+  .viz-panel.active { display: block; }
+  .viz-image-placeholder {
+    width: 100%; height: 300px;
+    background: var(--surface); border-radius: var(--radius-sm);
+    border: 2px dashed var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.75rem; color: var(--muted);
+  }
+  .viz-image-placeholder span { font-family: var(--font-mono); font-size: 12px; }
+  .viz-image-placeholder .icon { font-size: 2rem; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+  .side-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .side-card h3 { margin-bottom: 0.75rem; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(200,245,66,0.08); color: var(--accent);
+    border: 1px solid rgba(200,245,66,0.15);
+  }
+  .side-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    transition: color 0.2s;
+  }
+  .side-link:last-child { border-bottom: none; padding-bottom: 0; }
+  .side-link:hover { color: var(--accent); }
+  .side-link-arrow { font-size: 12px; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item { position: relative; margin-bottom: 1.5rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -1.5rem; top: 0.4rem;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    transform: translateX(-3px);
+  }
+  .timeline-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 0.25rem; }
+  .timeline-item p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #111; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+    font-family: var(--font-mono); font-size: 13px;
+    color: #a8d8a8; line-height: 1.8; overflow-x: auto;
+  }
+  .code-comment { color: #555; }
+  .code-kw { color: var(--accent); }
+  .code-str { color: var(--accent2); }
+
+  /* ── NAV FOOTER ── */
+  .proj-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3rem 2.5rem; max-width: 900px; margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+  .proj-nav-link { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .proj-nav-link:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .proj-hero, .proj-content, .proj-nav { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .content-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html"> Rishabh Anand</a>
+  <a class="nav-back" href="index.html">← All Projects</a>
+</nav>
+
+<!-- PROJECT HERO -->
+<div class="proj-hero">
+  <div class="proj-meta-row">
+    <span class="badge badge-area">Machine Learning</span>
+    <span class="badge badge-type">Advanced Project</span>
+    <span class="badge badge-demo">⚡ Live Demo</span>
+    <!-- For notebooks, swap demo badge for: -->
+    <!-- <span class="badge badge-nb">📓 Jupyter Notebook</span> -->
+  </div>
+
+  <h1 class="proj-title">Customer Churn<br><em>Prediction Engine</em></h1>
+
+  <p class="proj-subtitle">
+    A full end-to-end ML pipeline that predicts customer churn with <strong>91% accuracy</strong>. 
+    From raw telco data to a live Streamlit dashboard, this project covers feature engineering, 
+    model selection, SHAP-based explainability, and business-ready deployment.
+  </p>
+
+  <div class="proj-cta">
+    <a href="YOUR_STREAMLIT_OR_HF_LINK" target="_blank" class="btn btn-primary">⚡ Launch Live Demo</a>
+    <a href="https://github.com/yourusername/project-repo" target="_blank" class="btn btn-outline">GitHub Repo ↗</a>
+    <a href="YOUR_NOTEBOOK_LINK" target="_blank" class="btn btn-outline">View Notebook ↗</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <div class="num">91%</div>
+      <div class="lbl">Accuracy</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">0.89</div>
+      <div class="lbl">F1 Score</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">21</div>
+      <div class="lbl">Features Used</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">7.1K</div>
+      <div class="lbl">Training Samples</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="proj-content">
+  <div class="content-grid">
+
+    <!-- LEFT: MAIN BODY -->
+    <div>
+
+      <!-- PROBLEM -->
+      <div class="block">
+        <div class="block-label">01 — Problem Statement</div>
+        <h2>What problem does this solve?</h2>
+        <p>
+          Customer churn costs telecom companies billions annually. Identifying at-risk customers 
+          before they leave allows targeted retention campaigns — but the challenge is making 
+          <strong>predictions early enough to act</strong>, not just accurately.
+        </p>
+        <p>
+          This project focuses on building a model that maximizes <strong>recall on churners</strong> 
+          (minimizing missed at-risk customers) while keeping false-positive rates low enough that 
+          retention offers remain cost-effective.
+        </p>
+      </div>
+
+      <!-- DEMO EMBED -->
+      <div class="block">
+        <div class="block-label">02 — Live Demo</div>
+        <!-- OPTION A: Embed a Streamlit or Hugging Face Space -->
+        <div class="demo-box">
+          <div class="demo-header">
+            <div class="demo-header-left">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+              <span class="demo-title">streamlit-app · churn-predictor.streamlit.app</span>
+            </div>
+            <a href="YOUR_DEMO_URL" target="_blank" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-decoration:none;">Open full screen ↗</a>
+          </div>
+          <!-- Replace src with your actual Streamlit / HF Space URL -->
+          <iframe
+            class="live-demo"
+            src="YOUR_STREAMLIT_APP_URL"
+            title="Live Demo"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups">
+          </iframe>
+          <!-- If no embed available, use this placeholder instead of the iframe: -->
+          <!--
+          <div class="demo-embed">
+            <div class="demo-placeholder">
+              <div class="icon">🚀</div>
+              <p>Live demo hosted on Streamlit Cloud</p>
+              <a href="YOUR_DEMO_URL" target="_blank" class="btn btn-primary">Open Live Demo ↗</a>
+            </div>
+          </div>
+          -->
+        </div>
+      </div>
+
+      <!-- VISUALIZATIONS -->
+      <div class="block">
+        <div class="block-label">03 — Key Visualizations</div>
+        <h2>Results & Insights</h2>
+        <div class="viz-container">
+          <div class="viz-tab-bar">
+            <button class="viz-tab active" onclick="showViz('confusion', this)">Confusion Matrix</button>
+            <button class="viz-tab" onclick="showViz('shap', this)">SHAP Feature Importance</button>
+            <button class="viz-tab" onclick="showViz('roc', this)">ROC Curve</button>
+            <button class="viz-tab" onclick="showViz('eda', this)">EDA Highlights</button>
+          </div>
+
+          <div class="viz-panel active" id="viz-confusion">
+            <!-- Replace src with actual plot image paths -->
+            <img src="reports/confusion_matrix.png" alt="Confusion Matrix" style="width:100%;border-radius:8px;" 
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="viz-image-placeholder" style="display:none;">
+              <div class="icon">📊</div>
+              <span>Replace src with: reports/confusion_matrix.png</span>
+            </div>
+            <p style="font-size:13px;margin-top:1rem;">Model correctly identifies 89% of churners with a false negative rate of 11%, acceptable for a retention campaign targeting the top 20% of at-risk customers.</p>
+          </div>
+
+          <div class="viz-panel" id="viz-shap">
+            <img src="reports/shap_summary.png" alt="SHAP Feature Importance" style="width:100%;border-radius:8px;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="viz-image-placeholder" style="display:none;">
+              <div class="icon">🔍</div>
+              <span>Replace src with: reports/shap_summary.png</span>
+            </div>
+            <p style="font-size:13px;margin-top:1rem;">Contract type, tenure, and monthly charges are the three strongest predictors. Customers on month-to-month contracts with high bills and low tenure churn at 3.5× the base rate.</p>
+          </div>
+
+          <div class="viz-panel" id="viz-roc">
+            <img src="reports/roc_curve.png" alt="ROC Curve" style="width:100%;border-radius:8px;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="viz-image-placeholder" style="display:none;">
+              <div class="icon">📈</div>
+              <span>Replace src with: reports/roc_curve.png</span>
+            </div>
+            <p style="font-size:13px;margin-top:1rem;">AUC of 0.94 on holdout set. XGBoost outperformed Logistic Regression (0.85), Random Forest (0.91), and LightGBM (0.92) on this dataset.</p>
+          </div>
+
+          <div class="viz-panel" id="viz-eda">
+            <img src="reports/eda_churn_distribution.png" alt="EDA Visualization" style="width:100%;border-radius:8px;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="viz-image-placeholder" style="display:none;">
+              <div class="icon">🧐</div>
+              <span>Replace src with: reports/eda_churn_distribution.png</span>
+            </div>
+            <p style="font-size:13px;margin-top:1rem;">Class imbalance of ~26% churn rate. Addressed with scale_pos_weight in XGBoost; SMOTE was tested but degraded precision without meaningful recall gain.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="block">
+        <div class="block-label">04 — Model Performance</div>
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="metric">91%</div>
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-context">On 20% holdout test set (1,422 samples)</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">0.89</div>
+            <div class="metric-label">F1 Score (Churn class)</div>
+            <div class="metric-context">Precision: 0.87 / Recall: 0.91</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">0.94</div>
+            <div class="metric-label">AUC-ROC</div>
+            <div class="metric-context">Strong discrimination across all thresholds</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">~38ms</div>
+            <div class="metric-label">Inference Time</div>
+            <div class="metric-context">Batch prediction on 1K records via Streamlit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROACH / TIMELINE -->
+      <div class="block">
+        <div class="block-label">05 — Approach</div>
+        <h2>How it was built</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4>1. Data Exploration & EDA</h4>
+            <p>Explored the IBM Telco dataset (7,043 customers, 21 features). Identified class imbalance, missing values in TotalCharges, and strong correlations with contract type and tenure.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>2. Feature Engineering</h4>
+            <p>Created tenure buckets, charge-per-month ratio, service bundling score. Encoded 16 categorical variables with target encoding to avoid leakage.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>3. Model Selection</h4>
+            <p>Compared Logistic Regression, Random Forest, LightGBM, and XGBoost via stratified 5-fold CV. XGBoost selected based on AUC and business-relevant threshold metrics.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>4. Hyperparameter Tuning</h4>
+            <p>Optuna with 100 trials across learning rate, max_depth, subsample, and colsample_bytree. 12% AUC improvement over baseline configuration.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>5. Explainability</h4>
+            <p>SHAP TreeExplainer for global + local feature attributions. Built waterfall charts for individual predictions to make the model useful for account managers.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>6. Deployment</h4>
+            <p>Streamlit app with single-customer prediction + batch CSV upload. Deployed on Streamlit Community Cloud with pickle model artifact and preprocessing pipeline.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CODE SNIPPET -->
+      <div class="block">
+        <div class="block-label">06 — Code Highlight</div>
+        <div class="code-block">
+<span class="code-comment"># Optuna objective function for XGBoost tuning</span>
+<span class="code-kw">def</span> objective(trial):
+    params = {
+        <span class="code-str">"n_estimators"</span>: trial.suggest_int(<span class="code-str">"n_estimators"</span>, 100, 800),
+        <span class="code-str">"max_depth"</span>: trial.suggest_int(<span class="code-str">"max_depth"</span>, 3, 9),
+        <span class="code-str">"learning_rate"</span>: trial.suggest_float(<span class="code-str">"lr"</span>, 1e-3, 0.3, log=<span class="code-kw">True</span>),
+        <span class="code-str">"subsample"</span>: trial.suggest_float(<span class="code-str">"subsample"</span>, 0.5, 1.0),
+        <span class="code-str">"scale_pos_weight"</span>: (y_train == 0).sum() / (y_train == 1).sum()
+    }
+    model = XGBClassifier(**params, use_label_encoder=<span class="code-kw">False</span>)
+    score = cross_val_score(model, X_train, y_train, cv=5, scoring=<span class="code-str">"roc_auc"</span>)
+    <span class="code-kw">return</span> score.mean()
+        </div>
+      </div>
+
+      <!-- LEARNINGS -->
+      <div class="block">
+        <div class="block-label">07 — Learnings & Limitations</div>
+        <p><strong>What went well:</strong> The SHAP explainability layer turned out to be the most useful part for hypothetical business use — account managers could see exactly why a customer was flagged at-risk.</p>
+        <p><strong>Key challenge:</strong> Threshold calibration mattered far more than raw accuracy. A 50% default threshold was too conservative; tuning to 35% recall threshold improved business utility significantly.</p>
+        <p><strong>Limitations:</strong> Dataset is static (no time-series behaviour). A production version would benefit from a feature store tracking customer behaviour changes over rolling 30/90/180-day windows.</p>
+        <p><strong>Next steps:</strong> Build a retraining pipeline triggered by data drift detection (Evidently AI), and experiment with LightGBM rankers to prioritize intervention by expected revenue saved.</p>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+
+      <div class="side-card">
+        <h3>Tech Stack</h3>
+        <div class="tag-list">
+          <span class="tag">Python 3.11</span>
+          <span class="tag">XGBoost</span>
+          <span class="tag">Optuna</span>
+          <span class="tag">SHAP</span>
+          <span class="tag">Pandas</span>
+          <span class="tag">Scikit-learn</span>
+          <span class="tag">Streamlit</span>
+          <span class="tag">Matplotlib</span>
+          <span class="tag">Plotly</span>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>Links</h3>
+        <a href="YOUR_DEMO_URL" target="_blank" class="side-link">
+          <span>⚡ Live Demo</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://github.com/yourusername/repo" target="_blank" class="side-link">
+          <span>GitHub Repo</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="YOUR_NOTEBOOK_URL" target="_blank" class="side-link">
+          <span>Jupyter Notebook</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="YOUR_BLOG_POST_URL" target="_blank" class="side-link">
+          <span>Write-up / Blog</span><span class="side-link-arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="side-card">
+        <h3>Dataset</h3>
+        <p style="font-size:13px;margin-bottom:0.5rem;">IBM Telco Customer Churn Dataset</p>
+        <p style="font-size:12px;color:var(--muted);margin:0;">7,043 customers · 21 features · 26.5% churn rate</p>
+        <a href="https://www.kaggle.com/blastchar/telco-customer-churn" target="_blank" 
+          style="font-size:12px;color:var(--accent);text-decoration:none;display:block;margin-top:0.75rem;">
+          Kaggle Dataset ↗
+        </a>
+      </div>
+
+      <div class="side-card">
+        <h3>Category</h3>
+        <p style="font-size:13px;">Machine Learning · Classification</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:0.25rem;">Advanced Project · Deployed</p>
+      </div>
+
+      <div class="side-card">
+        <h3>Timeline</h3>
+        <p style="font-size:13px;">Month Year</p>
+        <p style="font-size:12px;color:var(--muted);">~3 weeks end-to-end</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="proj-nav">
+  <a href="#" class="proj-nav-link"></a>
+  <a href="index.html" class="proj-nav-link" style="color:var(--accent);">All Projects</a>
+  <a href="#" class="proj-nav-link"></a>
+</div>
+
+<script>
+function showViz(id, btn) {
+  document.querySelectorAll('.viz-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('viz-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

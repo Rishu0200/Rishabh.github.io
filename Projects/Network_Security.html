@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Network2 — Phishing Detection & Training Pipeline | Rishabh Anand</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede6;
+    --muted: #888;
+    --accent: #c8f542;
+    --accent2: #42c8f5;
+    --accent3: #f5a442;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Syne', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(13,13,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 14px; color: var(--accent); letter-spacing: 0.05em; text-decoration: none; }
+  .nav-back { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+  .nav-back:hover { color: var(--accent); }
+
+  .proj-hero {
+    padding: 8rem 2.5rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-meta-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+    padding: 4px 12px; border-radius: 4px;
+  }
+  .badge-area { background: rgba(200,245,66,0.08); color: var(--accent); border: 1px solid rgba(200,245,66,0.2); }
+  .badge-type { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+  .badge-demo { background: rgba(66,200,245,0.08); color: var(--accent2); border: 1px solid rgba(66,200,245,0.2); }
+  
+  .proj-title { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 400; line-height: 1.1; margin-bottom: 1.5rem; }
+  .proj-title em { font-style: italic; color: var(--accent); }
+  .proj-subtitle { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin-bottom: 2rem; line-height: 1.8; }
+  .proj-subtitle strong { color: var(--text); }
+
+  .proj-cta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.75rem; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; font-family: var(--font-sans);
+    text-decoration: none; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover { background: #d9ff55; }
+  .btn-outline { background: transparent; border: 1px solid var(--border-hover); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface); padding: 1.25rem 1.5rem;
+  }
+  .stat-cell .num { font-family: var(--font-display); font-size: 1.75rem; color: var(--accent); }
+  .stat-cell .lbl { font-size: 12px; color: var(--muted); margin-top: 0.25rem; font-family: var(--font-mono); }
+
+  .proj-content { max-width: 900px; margin: 0 auto; padding: 0 2.5rem; }
+  .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; margin: 4rem 0; align-items: start; }
+
+  h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-bottom: 1.25rem; }
+  h3 { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; font-size: 12px; }
+  p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+  p strong { color: var(--text); }
+
+  .block { margin: 3rem 0; }
+  .block-label {
+    font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .demo-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin: 2rem 0;
+  }
+  .demo-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  .demo-header-left { display: flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+  .demo-title { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 0.75rem; }
+  .demo-embed {
+    width: 100%; min-height: 400px;
+    background: #111;
+    display: flex; align-items: center; justify-content: center;
+    border: none;
+  }
+  .demo-placeholder {
+    text-align: center; padding: 3rem;
+  }
+  .demo-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .demo-placeholder p { color: var(--muted); font-size: 14px; margin-bottom: 1.5rem; }
+  iframe.live-demo { width: 100%; min-height: 500px; border: none; }
+
+  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+  }
+  .result-card .metric { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
+  .result-card .metric-label { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-top: 0.25rem; }
+  .result-card .metric-context { font-size: 12px; color: var(--muted); margin-top: 0.5rem; }
+
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item { position: relative; margin-bottom: 1.5rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -1.5rem; top: 0.4rem;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    transform: translateX(-3px);
+  }
+  .timeline-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 0.25rem; color: var(--text);}
+  .timeline-item p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  .code-block {
+    background: #111; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+    font-family: var(--font-mono); font-size: 13px;
+    color: #a8d8a8; line-height: 1.8; overflow-x: auto;
+  }
+  .code-comment { color: #777; }
+  .code-kw { color: var(--accent); }
+  .code-str { color: var(--accent2); }
+
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+  .side-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .side-card h3 { margin-bottom: 0.75rem; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(200,245,66,0.08); color: var(--accent);
+    border: 1px solid rgba(200,245,66,0.15);
+  }
+  .side-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    transition: color 0.2s;
+  }
+  .side-link:last-child { border-bottom: none; padding-bottom: 0; }
+  .side-link:hover { color: var(--accent); }
+  .side-link-arrow { font-size: 12px; }
+
+  .proj-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3rem 2.5rem; max-width: 900px; margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+  .proj-nav-link { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .proj-nav-link:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .proj-hero, .proj-content, .proj-nav { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .content-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Rishabh Anand</a>
+  <a class="nav-back" href="index.html">← All Projects</a>
+</nav>
+
+<div class="proj-hero">
+  <div class="proj-meta-row">
+    <span class="badge badge-area">MLOps · Security</span>
+    <span class="badge badge-type">End-to-End Pipeline</span>
+    <span class="badge badge-demo">⚡ FastAPI + MLflow</span>
+  </div>
+
+  <h1 class="proj-title">Network2 —<br><em>Phishing Detection</em> & Training Pipeline</h1>
+
+  <p class="proj-subtitle">
+    Modular production-grade pipeline for network threat classification: data ingestion (MongoDB), validation, KNN imputation, 
+    <strong>5-model hyperparameter search</strong>, and a FastAPI service for training + batch prediction. Achieves <strong>0.971 F1</strong> 
+    on phishing dataset with minimal train–test gap.
+  </p>
+
+  <div class="proj-cta">
+    <a href="https://networksecurity-8hc4.onrender.com/docs" target="_blank" class="btn btn-primary">🚀 Try API (Render)</a>
+    <a href="https://github.com/Rishu0200/NetworkSecurity.git" target="_blank" class="btn btn-outline">GitHub Repo ↗</a>
+    <a href="https://dagshub.com/Rishu0200/NetworkSecurity.mlflow/#/experiments/0/runs/97153396bfd74c6da53af6d34e36ab8b" target="_blank" class="btn btn-outline">MLflow UI ↗</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <div class="num">0.971</div>
+      <div class="lbl">F1 Score</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">0.978</div>
+      <div class="lbl">Precision</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">0.965</div>
+      <div class="lbl">Recall</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">&lt;0.02</div>
+      <div class="lbl">Train-Test Gap</div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-content">
+  <div class="content-grid">
+
+    <!-- LEFT MAIN COLUMN -->
+    <div>
+      <!-- Problem statement -->
+      <div class="block">
+        <div class="block-label">01 — Threat Detection Challenge</div>
+        <h2>Low-latency, high-recall phishing classification</h2>
+        <p>
+          Security teams face thousands of network events daily. The core challenge is to <strong>automatically flag malicious traffic</strong> 
+          without overwhelming analysts with false positives. This pipeline ingests raw network records from MongoDB, applies robust 
+          validation & missing value imputation (KNN, k=3), and trains multiple classifiers to find the best trade-off.
+        </p>
+        <p>
+          Final deployed model uses a <strong>NetworkModel wrapper</strong> (preprocessor + classifier) served via FastAPI, enabling batch 
+          CSV predictions and real-time scoring. All experiments tracked with MLflow for full reproducibility.
+        </p>
+      </div>
+
+      <!-- DEMO: FASTAPI / training trigger (interactive mock) -->
+      <div class="block">
+        <div class="block-label">02 — Live API & Training Demo</div>
+        <div class="demo-box">
+          <div class="demo-header">
+            <div class="demo-header-left">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+              <span class="demo-title"> network2.onrender.com</span>
+            </div>
+            <a href="#" target="_blank" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-decoration:none;">Interactive docs ↗</a>
+          </div>
+          <div class="demo-embed">
+            <div class="demo-placeholder">
+              <div class="icon">🔐</div>
+              <p>FastAPI endpoints: <code style="background:#222;padding:2px 6px;">/train</code> (retrigger full pipeline) & <code style="background:#222;padding:2px 6px;">/predict</code> (upload CSV → HTML table)</p>
+              <a href="https://networksecurity-8hc4.onrender.com/docs" class="btn btn-primary" target="_blank">Open Swagger UI (Render)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model performance metrics (no visualizations) -->
+      <div class="block">
+        <div class="block-label">03 — Performance (Holdout Test Set)</div>
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="metric">0.971</div>
+            <div class="metric-label">F1-Score</div>
+            <div class="metric-context">Harmonic mean precision/recall</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">0.978</div>
+            <div class="metric-label">Precision</div>
+            <div class="metric-context">Minimises false alerts</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">0.965</div>
+            <div class="metric-label">Recall</div>
+            <div class="metric-context">Detects 96.5% of true threats</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">0.020</div>
+            <div class="metric-label">Train–Test F1 Gap</div>
+            <div class="metric-context">Strong generalisation, no overfitting</div>
+          </div>
+        </div>
+        <p style="font-size:13px; margin-top:0.5rem;">Best model: <strong>Random Forest / Gradient Boosting</strong> (GridSearchCV with 3-fold CV). Logged in MLflow under <code>mlruns/</code>.</p>
+      </div>
+
+      <!-- Pipeline stages -->
+      <div class="block">
+        <div class="block-label">04 — Modular Pipeline Design</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4>📥 1. Data Ingestion</h4>
+            <p>Fetches raw records from MongoDB Atlas, drops _id, replaces 'na' strings with NaN, and outputs stratified train/test CSV (80/20) under <code>Artifacts/</code>.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🔍 2. Data Validation</h4>
+            <p>Column count check (vs YAML schema) + Kolmogorov-Smirnov drift detection between train/test. Drift report serialized as YAML.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🧹 3. Data Transformation</h4>
+            <p>KNN Imputer (n_neighbors=3, uniform weights) within scikit-learn pipeline. Preprocessor saved as <code>preprocessor.pkl</code> to apply same imputation at inference.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🧠 4. Model Training & Selection</h4>
+            <p>GridSearchCV on Random Forest, Decision Tree, GradientBoosting, LogisticRegression, AdaBoost. Models ranked by test R² (proxy for classification), final best model persisted + wrapped into NetworkModel.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🌐 5. Deployment & Prediction</h4>
+            <p>FastAPI app with <code>/predict</code> endpoint (CSV upload → HTML table). Loads preprocessor + model from <code>final_model/</code>. Dockerized and hosted on Render.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code snippet from training -->
+      <div class="block">
+        <div class="block-label">05 — Model Training Core (MLflow + GridSearch)</div>
+        <div class="code-block">
+<span class="code-comment"># networksecurity/components/model_trainer.py</span>
+<span class="code-kw">def</span> train_and_evaluate(X_train, y_train, X_test, y_test):
+    models = {
+        <span class="code-str">"Random Forest"</span>: RandomForestClassifier(),
+        <span class="code-str">"Gradient Boosting"</span>: GradientBoostingClassifier(),
+        <span class="code-str">"AdaBoost"</span>: AdaBoostClassifier(),
+    }
+    params = {
+        <span class="code-str">"Random Forest"</span>: {<span class="code-str">"n_estimators"</span>: [8, 32, 128, 256]},
+        <span class="code-str">"Gradient Boosting"</span>: {<span class="code-str">"learning_rate"</span>: [0.01,0.1,0.05], <span class="code-str">"subsample"</span>: [0.7,0.9]},
+    }
+    best_model = None; best_score = -np.inf
+    <span class="code-kw">for</span> name, model <span class="code-kw">in</span> models.items():
+        gs = GridSearchCV(model, params.get(name,{}), cv=3, scoring=<span class="code-str">'r2'</span>)
+        gs.fit(X_train, y_train)
+        mlflow.log_metrics({<span class="code-str">f"{name}_test_r2"</span>: gs.score(X_test, y_test)})
+        <span class="code-kw">if</span> gs.best_score_ > best_score:
+            best_model = gs.best_estimator_
+    <span class="code-kw">return</span> best_model
+        </div>
+      </div>
+
+      <!-- Known issues & improvements from tech report -->
+      <div class="block">
+        <div class="block-label">06 — Technical Deep Dive & Recommendations</div>
+        <p><strong>Current strengths</strong>: Full artifact-driven pipeline, MLflow logging, KNN imputation, and drift detection (KS-test). The final model generalises excellently (F1 gap 0.020).</p>
+        <p><strong>Known improvements (from technical report)</strong>: schema column count validation currently counts root keys → fix by indexing <code>schema_config['columns']</code>. Also, <code>detect_dataset_drift</code> missing return statement, and model selection uses R² instead of F1/ROC-AUC for classification — these are scheduled fixes for v1.1.</p>
+        <p><strong>Next milestones</strong>: Enable DagsHub/MLflow remote tracking, implement batch_prediction.py for large-scale inference, and add automated CI tests for pipeline components.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar">
+      <div class="side-card">
+        <h3>Tech Stack</h3>
+        <div class="tag-list">
+          <span class="tag">Python 3.10+</span>
+          <span class="tag">MongoDB Atlas</span>
+          <span class="tag">Scikit-learn</span>
+          <span class="tag">MLflow</span>
+          <span class="tag">FastAPI</span>
+          <span class="tag">PyMongo</span>
+          <span class="tag">KNNImputer</span>
+          <span class="tag">GridSearchCV</span>
+          <span class="tag">Docker</span>
+          <span class="tag">Render</span>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>Project Links</h3>
+        <a href="https://networksecurity-8hc4.onrender.com/docs" target="_blank" class="side-link">
+          <span>🚀 Live API (Render)</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://github.com/Rishu0200/NetworkSecurity.git" target="_blank" class="side-link">
+          <span>GitHub Repository</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://github.com/Rishu0200/NetworkSecurity.git/blob/main/README.md" target="_blank" class="side-link">
+          <span>📓 README File</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://dagshub.com/Rishu0200/NetworkSecurity.mlflow/#/experiments/0/runs/97153396bfd74c6da53af6d34e36ab8b" target="_blank" class="side-link">
+          <span>MLflow Experiment UI</span><span class="side-link-arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="side-card">
+        <h3>Artifacts & Pipeline</h3>
+        <p style="font-size:13px;margin-bottom:0.5rem;"><strong>Data source:</strong> MongoDB (phishing dataset)</p>
+        <p style="font-size:13px;margin-bottom:0.5rem;"><strong>Validation:</strong> KS drift, column count</p>
+        <p style="font-size:13px;margin-bottom:0;"><strong>Model artifacts:</strong> <code>final_model/model.pkl</code> + <code>final_model/preprocessor.pkl</code></p>
+      </div>
+
+      <div class="side-card">
+        <h3>Deployment</h3>
+        <p style="font-size:13px;">Platform: Render (Web Service)</p>
+        <p style="font-size:12px;color:var(--muted);">Dockerfile + environment secrets (MongoDB URL). The API loads NetworkModel at startup and serves batch prediction via CSV upload.</p>
+      </div>
+
+      <div class="side-card">
+        <h3>Repository Structure</h3>
+        <p style="font-size:12px; font-family:var(--font-mono);">main.py · app.py · networksecurity/<br>├─ components/<br>├─ config/<br>└─ pipeline/<br>Artifacts/ · mlruns/ · final_model/</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-nav">
+  <a href="#" class="proj-nav-link"></a>
+  <a href="index.html" class="proj-nav-link" style="color:var(--accent);">All Projects</a>
+  <a href="#" class="proj-nav-link"></a>
+</div>
+
+</body>
+</html>

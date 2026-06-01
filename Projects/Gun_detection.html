@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gun Detection AI — Faster R-CNN — Rishabh Anand</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede6;
+    --muted: #888;
+    --accent: #c8f542;
+    --accent2: #42c8f5;
+    --accent3: #f5a442;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Syne', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(13,13,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 14px; color: var(--accent); letter-spacing: 0.05em; text-decoration: none; }
+  .nav-back { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+  .nav-back:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .proj-hero {
+    padding: 8rem 2.5rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-meta-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+    padding: 4px 12px; border-radius: 4px;
+  }
+  .badge-area { background: rgba(200,245,66,0.08); color: var(--accent); border: 1px solid rgba(200,245,66,0.2); }
+  .badge-type { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+  .badge-demo { background: rgba(66,200,245,0.08); color: var(--accent2); border: 1px solid rgba(66,200,245,0.2); }
+  .badge-nb { background: rgba(245,164,66,0.08); color: var(--accent3); border: 1px solid rgba(245,164,66,0.2); }
+
+  .proj-title { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 400; line-height: 1.1; margin-bottom: 1.5rem; }
+  .proj-title em { font-style: italic; color: var(--accent); }
+  .proj-subtitle { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin-bottom: 2rem; line-height: 1.8; }
+  .proj-subtitle strong { color: var(--text); }
+
+  .proj-cta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.75rem; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; font-family: var(--font-sans);
+    text-decoration: none; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover { background: #d9ff55; }
+  .btn-outline { background: transparent; border: 1px solid var(--border-hover); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface); padding: 1.25rem 1.5rem;
+  }
+  .stat-cell .num { font-family: var(--font-display); font-size: 1.75rem; color: var(--accent); }
+  .stat-cell .lbl { font-size: 12px; color: var(--muted); margin-top: 0.25rem; font-family: var(--font-mono); }
+
+  /* ── CONTENT ── */
+  .proj-content { max-width: 900px; margin: 0 auto; padding: 0 2.5rem; }
+  .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; margin: 4rem 0; align-items: start; }
+
+  h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-bottom: 1.25rem; }
+  h3 { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; font-size: 12px; }
+  p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+  p strong { color: var(--text); }
+
+  /* ── SECTION BLOCKS ── */
+  .block { margin: 3rem 0; }
+  .block-label {
+    font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── DEMO BOX ── */
+  .demo-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin: 3rem 0;
+  }
+  .demo-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  .demo-header-left { display: flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+  .demo-title { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 0.75rem; }
+  .demo-embed {
+    width: 100%; min-height: 500px;
+    background: #111;
+    display: flex; align-items: center; justify-content: center;
+    border: none;
+    position: relative;
+  }
+  .demo-placeholder {
+    text-align: center; padding: 3rem;
+  }
+  .demo-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .demo-placeholder p { color: var(--muted); font-size: 14px; margin-bottom: 1.5rem; }
+  iframe.live-demo { width: 100%; min-height: 500px; border: none; }
+
+  /* ── RESULTS GRID ── */
+  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+  }
+  .result-card .metric { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
+  .result-card .metric-label { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-top: 0.25rem; }
+  .result-card .metric-context { font-size: 12px; color: var(--muted); margin-top: 0.5rem; }
+
+  /* ── VISUALIZATION AREA ── */
+  .viz-container {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 0; overflow: hidden;
+    margin: 1.5rem 0;
+  }
+  .viz-tab-bar {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .viz-tab {
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 0.75rem 1.25rem; border: none; background: transparent;
+    color: var(--muted); cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .viz-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .viz-tab:hover:not(.active) { color: var(--text); }
+  .viz-panel { display: none; padding: 1.5rem; }
+  .viz-panel.active { display: block; }
+  .viz-image-placeholder {
+    width: 100%; height: 300px;
+    background: var(--surface); border-radius: var(--radius-sm);
+    border: 2px dashed var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.75rem; color: var(--muted);
+  }
+  .viz-image-placeholder span { font-family: var(--font-mono); font-size: 12px; }
+  .viz-image-placeholder .icon { font-size: 2rem; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+  .side-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .side-card h3 { margin-bottom: 0.75rem; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(200,245,66,0.08); color: var(--accent);
+    border: 1px solid rgba(200,245,66,0.15);
+  }
+  .side-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    transition: color 0.2s;
+  }
+  .side-link:last-child { border-bottom: none; padding-bottom: 0; }
+  .side-link:hover { color: var(--accent); }
+  .side-link-arrow { font-size: 12px; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item { position: relative; margin-bottom: 1.5rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -1.5rem; top: 0.4rem;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    transform: translateX(-3px);
+  }
+  .timeline-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 0.25rem; }
+  .timeline-item p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #111; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem;
+    font-family: var(--font-mono); font-size: 13px;
+    color: #a8d8a8; line-height: 1.8; overflow-x: auto;
+  }
+  .code-comment { color: #555; }
+  .code-kw { color: var(--accent); }
+  .code-str { color: var(--accent2); }
+
+  /* ── NAV FOOTER ── */
+  .proj-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3rem 2.5rem; max-width: 900px; margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+  .proj-nav-link { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .proj-nav-link:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .proj-hero, .proj-content, .proj-nav { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .content-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html"> Rishabh Anand</a>
+  <a class="nav-back" href="index.html">← All Projects</a>
+</nav>
+
+<!-- PROJECT HERO -->
+<div class="proj-hero">
+  <div class="proj-meta-row">
+    <span class="badge badge-area">Computer Vision</span>
+    <span class="badge badge-type">Deep Learning</span>
+    <span class="badge badge-demo">⚡ Live Demo</span>
+    <!-- For notebooks, swap demo badge for: -->
+    <!-- <span class="badge badge-nb">📓 Jupyter Notebook</span> -->
+  </div>
+
+  <h1 class="proj-title">Gun Detection<br><em>Faster R-CNN</em></h1>
+
+  <p class="proj-subtitle">
+    A production-ready gun detection system using Faster R‑CNN with ResNet50‑FPN backbone. Fine‑tuned on a custom dataset of 334 annotated images, reaching >98% confidence on real surveillance frames. Designed for real‑time threat detection in public spaces, schools, and events.
+    
+  </p>
+
+  <div class="proj-cta">
+    <a href="https://gun-detection-x9n3.onrender.com/docs" target="_blank" class="btn btn-primary">⚡ Launch Live Demo</a>
+    <a href="https://github.com/Rishu0200/Gun_detection.git" target="_blank" class="btn btn-outline">GitHub Repo ↗</a>
+    <a href="https://www.kaggle.com/code/rishabhan/gun-object-detection-using-faster-r-cnn" target="_blank" class="btn btn-outline">View Notebook ↗</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <div class="num">334</div>
+      <div class="lbl">Annotated Images</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">98.2%</div>
+      <div class="lbl">Max Confidence</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">~3.5</div>
+      <div class="lbl">Final Loss</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">30</div>
+      <div class="lbl">Training Epochs</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="proj-content">
+  <div class="content-grid">
+
+    <!-- LEFT: MAIN BODY -->
+    <div>
+
+      <!-- PROBLEM -->
+      <div class="block">
+        <div class="block-label">Real-World Threat Context</div>
+        <h2>Proactive security with AI vision</h2>
+        <p>
+          Firearm-related incidents in public venues continue to rise. Traditional manual monitoring fails under cognitive overload. This project implements an automated gun detection pipeline that integrates into existing CCTV/RTSP feeds, flagging brandished weapons in 
+          
+          <strong> ~1 second </strong>, with actionable bounding boxes and confidence scores..
+        </p>
+        <p>
+          <strong>Use cases:</strong> schools, airports, stadiums, hospitals, retail, and public events.
+          
+        </p>
+      </div>
+
+    <!-- DEMO EMBED -->
+      <div class="block">
+        <div class="block-label">02 — Live Demo</div>
+        <!-- OPTION A: Embed a Streamlit or Hugging Face Space -->
+        <div class="demo-box">
+          <div class="demo-header">
+            <div class="demo-header-left">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+              <span class="demo-title">FastAPI-app · Gun-prediction.FastAPI.app</span>
+            </div>
+            <a href="https://gun-detection-x9n3.onrender.com/docs" target="_blank" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-decoration:none;">Open full screen ↗</a>
+          </div>
+          <!-- Replace src with your actual Streamlit / HF Space URL -->
+          <iframe
+            class="live-demo"
+            src="https://gun-detection-x9n3.onrender.com/docs"
+            title="Live Demo"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups">
+          </iframe>
+          <!-- If no embed available, use this placeholder instead of the iframe: -->
+          <!--
+          <div class="demo-embed">
+            <div class="demo-placeholder">
+              <div class="icon">🚀</div>
+              <p>Live demo hosted on Streamlit Cloud</p>
+              <a href="YOUR_DEMO_URL" target="_blank" class="btn btn-primary">Open Live Demo ↗</a>
+            </div>
+          </div>
+          -->
+        </div>
+      </div>
+
+
+
+      <!-- Project Details -->
+      <div class="block">
+        <div class="block-label">04 — Model Performance</div>
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="metric">22 → 3.5</div>
+            <div class="metric-label">Training Loss Reduction</div>
+            <div class="metric-context">Across 30 epochs</div>
+          </div>
+          <div class="result-card">
+            <div class="metric">99.8%</div>
+            <div class="metric-label">Peak Detection Confidence</div>
+            <div class="metric-context">On test image</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture-->
+      <div class="block">
+        <div class="block-label">Architecture</div>
+        <h2>How it was built</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4>1. Feature Extraction</h4>
+            <p>ResNet50 backbone with Feature Pyramid Network (FPN) extracts multi-scale feature maps from input images.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>2. Region Proposal Network (RPN)</h4>
+            <p>Sliding window over feature maps predicts objectness scores and anchor box offsets → ~300 proposals per image.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>3. ROI Pooling & Classification</h4>
+            <p>ROI Align extracts fixed-size features from proposals, then classification + bounding box regression heads produce final detections.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>4. Post-Processing (NMS)</h4>
+            <p> Non-Maximum Suppression (IoU threshold 0.7) eliminates duplicate detections, keeping only highest-confidence boxes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Highlight -->
+      <div class="block">
+        <div class="block-label">05 — Code Highlight</div>
+        <div class="code-block">
+<span class="code-comment"># Custom Dataset class for gun annotations</span>
+<span class="code-kw">class</span> Gun_Data(Dataset):
+    <span class="code-kw">def</span> __getitem__(self, idx):
+        img = cv2.imread(self.image_paths[idx])
+        img_tensor = torch.from_numpy(img).permute(2,0,1) / 255.0
+        
+        <span class="code-comment"># Parse bounding boxes from .txt files</span>
+        boxes = []
+        <span class="code-kw">with</span> open(self.label_paths[idx]) <span class="code-kw">as</span> f:
+            num_boxes = int(f.readline())
+            <span class="code-kw">for</span> i <span class="code-kw">in</span> range(num_boxes):
+                x1,y1,x2,y2 = map(int, f.readline().split())
+                boxes.append([x1,y1,x2,y2])
+        
+        target = {
+            "boxes": torch.tensor(boxes),
+            "labels": torch.tensor([1] * num_boxes),  <span class="code-comment"># class 1 = gun</span>
+            "image_id": torch.tensor([idx])
+        }
+        <span class="code-kw">return</span> img_tensor, target
+        </div>
+      </div>
+
+      <!-- Future Scope -->
+      <div class="block">
+        <div class="block-label">Future Scope</div>
+        <p><strong>Multi-Class Expansion: </strong> Detect knives, explosives alongside guns; integrate behavior analysis (drawing, aiming).</p>
+        <p><strong>Edge Deployment: </strong>Lightweight models (YOLOv8, MobileNet) on drones/cameras for offline processing.</p>
+        <p><strong>Advanced Integration: </strong>Combine with gunshot audio detection, facial recognition for suspect tracking; federated learning for privacy-preserving updates.</p>
+        <p><strong>Regulatory Compliance: </strong>Evolving standards for public spaces; ethical AI to reduce bias/false positives in diverse demographics.</p>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+
+      <div class="side-card">
+        <h3>Tech Stack</h3>
+        <div class="tag-list">
+          <span class="tag">PyTorch</span>
+          <span class="tag">Faster R-CNN</span>
+          <span class="tag">ResNet50-FPN</span>
+          <span class="tag">OpenCV</span>
+          <span class="tag">Albumentations</span>
+          <span class="tag">CUDA</span>
+          <span class="tag">NMS</span>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>Links</h3>
+        <a href="https://gun-detection-x9n3.onrender.com/docs" target="_blank" class="side-link">
+          <span>⚡ Live Demo</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://github.com/Rishu0200/Gun_detection.git" target="_blank" class="side-link">
+          <span>GitHub Repo</span><span class="side-link-arrow">↗</span>
+        </a>
+        <a href="https://www.kaggle.com/code/rishabhan/gun-object-detection-using-faster-r-cnn" target="_blank" class="side-link">
+          <span>Kaggle Notebook</span><span class="side-link-arrow">↗</span>
+        </a>
+      </div>
+
+     <div class="side-card">
+        <h3>Project Details</h3>
+        <p style="font-size:13px;"><strong>Dataset:</strong> 334 images with bounding box annotations</p>
+        <p style="font-size:13px;"><strong>Training:</strong> 30 epochs, Adam optimizer, lr=0.0001</p>
+        <p style="font-size:13px;"><strong>Hardware:</strong> GPU accelerated (CUDA)</p>
+      </div>
+
+      <div class="side-card">
+        <h3>Real-World Applications</h3>
+        <p style="font-size:13px;">✅ Public surveillance (schools, airports, malls)</p>
+        <p style="font-size:13px;">✅ Event security (sports, concerts)</p>
+        <p style="font-size:13px;">✅ Healthcare & retail monitoring</p>
+        <p style="font-size:13px;">✅ Campus safety systems</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="proj-nav">
+  <a href="#" class="proj-nav-link"></a>
+  <a href="index.html" class="proj-nav-link" style="color:var(--accent);">All Projects</a>
+  <a href="#" class="proj-nav-link"></a>
+</div>
+
+<script>
+function showViz(id, btn) {
+  document.querySelectorAll('.viz-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('viz-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
