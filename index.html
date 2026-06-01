@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rishabh Anand — Data Science Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede6;
+    --muted: #888;
+    --accent: #c8f542;
+    --accent2: #42c8f5;
+    --accent3: #f5a442;
+    --tag-bg: rgba(200,245,66,0.08);
+    --tag-color: #c8f542;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Syne', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(13,13,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 14px; color: var(--accent); letter-spacing: 0.05em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 2.5rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 10%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,245,66,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 13px;
+    color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-eyebrow::before { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1.05;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero-bio {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+  .hero-bio strong { color: var(--text); font-weight: 600; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 3rem; }
+  .chip {
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 5px 14px; border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted); background: var(--surface);
+    transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.75rem; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; font-family: var(--font-sans);
+    text-decoration: none; cursor: pointer; border: none;
+    transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover { background: #d9ff55; transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-hover); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stats-row {
+    display: flex; gap: 3rem; margin-top: 5rem;
+    padding-top: 3rem; border-top: 1px solid var(--border);
+  }
+  .stat-num { font-family: var(--font-display); font-size: 2.5rem; color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 0.25rem; }
+
+  /* ── SECTION ── */
+  section { padding: 6rem 2.5rem; max-width: 1100px; margin: 0 auto; }
+  .section-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 3rem; }
+  .section-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .filter-btn {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    padding: 6px 16px; border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted); background: transparent;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent); color: var(--accent); background: var(--tag-bg);
+  }
+
+  /* ── PROJECT GRID ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ── PROJECT CARD ── */
+  .proj-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column;
+    transition: all 0.25s; position: relative; overflow: hidden;
+    cursor: pointer;
+  }
+  .proj-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,245,66,0.04) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .proj-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+  .proj-card:hover::after { opacity: 1; }
+  .proj-card.featured { border-color: rgba(200,245,66,0.25); }
+  .proj-card.featured::before {
+    content: 'FEATURED';
+    position: absolute; top: 1rem; right: 1rem;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+    color: var(--accent); background: var(--tag-bg);
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .proj-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 1.25rem; flex-shrink: 0;
+  }
+  .proj-card.featured .proj-icon { background: var(--tag-bg); border-color: rgba(200,245,66,0.2); }
+  .proj-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.35; }
+  .proj-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; flex: 1; margin-bottom: 1.25rem; }
+  .proj-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+  .proj-tag {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 3px 10px; border-radius: 4px;
+    background: var(--tag-bg); color: var(--tag-color);
+    border: 1px solid rgba(200,245,66,0.15);
+  }
+  .proj-tag.blue { background: rgba(66,200,245,0.08); color: var(--accent2); border-color: rgba(66,200,245,0.15); }
+  .proj-tag.orange { background: rgba(245,164,66,0.08); color: var(--accent3); border-color: rgba(245,164,66,0.15); }
+  .proj-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: auto; padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .proj-type { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .proj-link {
+    font-size: 12px; font-weight: 600; font-family: var(--font-sans);
+    color: var(--accent); text-decoration: none;
+    display: flex; align-items: center; gap: 0.3rem;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .proj-card:hover .proj-link { opacity: 1; }
+
+  /* ── ABOUT ── */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: 1rem; }
+  .about-text p strong { color: var(--text); }
+  .skills-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+  .skill-group-label { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .skill-pill {
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 4px 12px; border-radius: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); transition: all 0.2s;
+  }
+  .skill-pill:hover { border-color: var(--border-hover); color: var(--text); }
+
+  /* ── CONTACT ── */
+  .contact-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 3rem;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem;
+  }
+  .contact-box h3 { font-family: var(--font-display); font-size: 2.5rem; font-weight: 400; }
+  .contact-box p { color: var(--muted); max-width: 500px; }
+  .contact-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 2rem 2.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1100px; margin: 0 auto;
+    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .stats-row { flex-wrap: wrap; gap: 2rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Rishabh Anand</span>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO / INTRO -->
+<div class="hero">
+  <div class="hero-eyebrow">Data Scientist & ML Engineer</div>
+  <h1>Turning data into<br><em>decisions</em></h1>
+  <p class="hero-bio">
+    I'm <strong>Rishabh Anand</strong>, a data scientist transitioning from <strong>Supply Chain Management</strong>.
+    I combine domain expertise with machine learning, NLP, and computer vision to build
+    models that solve real problems — not just score well on benchmarks.
+  </p>
+  <div class="hero-chips">
+    <span class="chip">Python</span>
+    <span class="chip">PyTorch</span>
+    <span class="chip">Hugging Face</span>
+    <span class="chip">Scikit-learn</span>
+    <span class="chip">SQL</span>
+    <span class="chip">Streamlit</span>
+    <span class="chip">LangChain</span>
+    <span class="chip">OpenCV</span>
+    <span class="chip">Pandas</span>
+    <span class="chip">Power BI</span>
+  </div>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#projects">View My Projects</a>
+    <a class="btn btn-outline" href="Resume Github.pdf" target="_blank">Download Résumé</a>
+    <a class="btn btn-outline" href="https://github.com/Rishu0200" target="_blank">GitHub ↗</a>
+  </div>
+  <div class="stats-row">
+    <div>
+      <div class="stat-num">15</div>
+      <div class="stat-label">DS Projects</div>
+    </div>
+    <div>
+      <div class="stat-num">5</div>
+      <div class="stat-label">Production-Grade Apps</div>
+    </div>
+    <div>
+      <div class="stat-num">4</div>
+      <div class="stat-label">Focus Areas</div>
+    </div>
+    <div>
+      <div class="stat-num">1.5</div>
+      <div class="stat-label">Years Domain Experience</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-num"></span>
+    <h2>Projects</h2>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProjects('all', this)">All (15)</button>
+    <button class="filter-btn" onclick="filterProjects('ml', this)">Machine Learning</button>
+    <button class="filter-btn" onclick="filterProjects('nlp', this)">NLP / LLMs</button>
+    <button class="filter-btn" onclick="filterProjects('cv', this)">Computer Vision</button>
+    <button class="filter-btn" onclick="filterProjects('viz', this)">Data Analysis</button>
+    <button class="filter-btn" onclick="filterProjects('featured', this)">⚡ Featured (5)</button>
+  </div>
+
+  <div class="projects-grid" id="projects-grid">
+    <!-- === FEATURED / ADVANCED PROJECTS === -->
+    <a href="Projects\Inventory_I.html" class="proj-card featured" data-category="nlp featured">
+      <div class="proj-icon">🤖</div>
+      <div class="proj-title">Inventory IntelligenceAgentic AI + RAG</div>
+      <div class="proj-desc">End-to-end supply chain AI — demand forecasting, reorder alerts, supplier intelligence & anomaly detection through natural language. Built on real Uninox Houseware data with LangGraph, XGBoost, ChromaDB, and a Streamlit frontend.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">LangGraph</span>
+        <span class="proj-tag">FastAPI</span>
+        <span class="proj-tag">ChromaDB</span>
+        <span class="proj-tag blue">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Advanced · ML Pipeline</span>
+        <span class="proj-link">View Project →</span>
+      </div>
+    </a>
+
+    <a href="Projects\credit_risk.html" class="proj-card featured" data-category="ml featured">
+      <div class="proj-icon">💰</div>
+      <div class="proj-title">CreditIQ — Probability of Default Risk Model</div>
+      <div class="proj-desc">A bank-grade credit scoring system built on 466K LendingClub loans. Logistic regression with Weight of Evidence (WoE) feature engineering, FICO-style scorecard (300–850), and a live FastAPI deployment. Delivers AUROC 0.701, Gini 0.402, and a conservative approval threshold.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Weight of Evidence</span>
+        <span class="proj-tag">Pandas / NumPy</span>
+        <span class="proj-tag">FastAPI</span>
+        <span class="proj-tag blue">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Advanced · NLP / LLMs</span>
+        <span class="proj-link">View Project →</span>
+      </div>
+    </a>
+
+    <a href="Projects\Gun_detection.html" class="proj-card featured" data-category="cv featured">
+      <div class="proj-icon">🔫</div>
+      <div class="proj-title">Gun Detection Faster R-CNN</div>
+      <div class="proj-desc">A production-ready gun detection system using Faster R‑CNN with ResNet50‑FPN backbone. Fine‑tuned on a custom dataset of 334 annotated images, reaching >98% confidence on real surveillance frames. Designed for real‑time threat detection in public spaces, schools, and events.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">ResNet50-FPN</span>
+        <span class="proj-tag">Faster R-CNN</span>
+        <span class="proj-tag">OpenCV</span>
+        <span class="proj-tag blue">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Advanced · Computer Vision</span>
+        <span class="proj-link">View Project →</span>
+      </div>
+    </a>
+
+    <a href="Projects\Network_Security.html" class="proj-card featured" data-category="ml featured">
+      <div class="proj-icon">🔒</div>
+      <div class="proj-title">Network2 —Phishing Detection & Training Pipeline</div>
+      <div class="proj-desc">Modular production-grade pipeline for network threat classification: data ingestion (MongoDB), validation, KNN imputation, 5-model hyperparameter search, and a FastAPI service for training + batch prediction. Achieves 0.971 F1 on phishing dataset with minimal train–test gap.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">MongoDB Atlas</span>
+        <span class="proj-tag">KNNImputer</span>
+        <span class="proj-tag">GridSearchCV</span>
+        <span class="proj-tag ">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Advanced · NLP</span>
+        <span class="proj-link">View Project →</span>
+      </div>
+    </a>
+
+    <a href="Projects\finbert_stock_predictor.html" class="proj-card featured" data-category="viz nlp featured">
+      <div class="proj-icon">📈</div>
+      <div class="proj-title">FinBERT StockMarket Predictor</div>
+      <div class="proj-desc">A stock market predictor using FinBERT, a domain-specific BERT model fine-tuned on financial news and reports. Achieves 0.85 accuracy in predicting stock price movements.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">yFinance</span>
+        <span class="proj-tag">FinBERT</span>
+        <span class="proj-tag">Transformers</span>
+        <span class="proj-tag">PyTorch</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Advanced · Capstone</span>
+        <span class="proj-link">View Project →</span>
+      </div>
+    </a>
+
+    <!-- === JUPYTER / NOTEBOOK PROJECTS === -->
+    <a href="https://github.com/Rishu0200/Colorectal_Cancer.git" target="_blank" class="proj-card" data-category="ml">
+      <div class="proj-icon">🩺</div>
+      <div class="proj-title">Colorectal Cancer Prediction</div>
+      <div class="proj-desc">A small end-to-end machine learning project that trains, evaluates, and serves a model to predict colorectal cancer from tabular clinical data. The repository includes preprocessing, model training, MLflow experiment tracking, a simple web UI, Docker packaging, and a Kubeflow pipeline for orchestration.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Scikit-learn</span>
+        <span class="proj-tag">MLflow</span>
+        <span class="proj-tag orange">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Live Demo · Regression</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/Rishu0200/Medical_Appointment_NoShow.git" target="_blank" class="proj-card" data-category="viz">
+      <div class="proj-icon">📅</div>
+      <div class="proj-title">Medical Appointment No-Show Prediction</div>
+      <div class="proj-desc">A machine learning project that predicts whether patients will show up for their healthcare appointments, helping hospitals reduce no-shows and optimize scheduling.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Pandas</span>
+        <span class="proj-tag">LightBGM</span>
+        <span class="proj-tag orange">Live Demo</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Live Demo · EDA</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/Rishu0200/mall-customer-segmentation.git" target="_blank" class="proj-card" data-category="nlp">
+      <div class="proj-icon">🛍️</div>
+      <div class="proj-title">Mall Customer Segmentation Analysis</div>
+      <div class="proj-desc">A comprehensive data science project that uses machine learning clustering techniques to segment mall customers based on their demographics and spending behavior, enabling targeted marketing strategies and personalized customer experiences.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Pandas</span>
+        <span class="proj-tag">Scikit-learn</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · NLP</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="cv">
+      <div class="proj-icon">🩺</div>
+      <div class="proj-title">Medical Image Classifier</div>
+      <div class="proj-desc">CNN-based binary classifier for chest X-ray pneumonia detection using transfer learning on ResNet-50. Achieved 94.2% accuracy on held-out test set.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">PyTorch</span>
+        <span class="proj-tag">ResNet-50</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Deep Learning</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="ml">
+      <div class="proj-icon">💳</div>
+      <div class="proj-title">Credit Card Fraud Detection</div>
+      <div class="proj-desc">Handling extreme class imbalance (0.17% fraud) with SMOTE + ensemble methods. Precision-recall analysis optimized for minimizing false negatives in banking context.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">SMOTE</span>
+        <span class="proj-tag">Random Forest</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Classification</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="viz">
+      <div class="proj-icon">📈</div>
+      <div class="proj-title">Stock Market Technical Analysis</div>
+      <div class="proj-desc">Time-series EDA on S&P 500 constituents with interactive Plotly charts, rolling correlations, and volatility clustering analysis using GARCH models.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Statsmodels</span>
+        <span class="proj-tag">Plotly</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Time Series</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="nlp">
+      <div class="proj-icon">🏷️</div>
+      <div class="proj-title">Named Entity Recognition (NER)</div>
+      <div class="proj-desc">Custom NER pipeline built with spaCy for extracting domain-specific entities from unstructured text. Includes custom training data annotation workflow.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">spaCy</span>
+        <span class="proj-tag">NER</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · NLP</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="ml">
+      <div class="proj-icon">🛒</div>
+      <div class="proj-title">Customer Segmentation (K-Means)</div>
+      <div class="proj-desc">RFM-based customer segmentation on e-commerce data. Elbow + silhouette method for optimal cluster selection, with business-readable segment profiles.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">K-Means</span>
+        <span class="proj-tag">Seaborn</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Clustering</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="cv">
+      <div class="proj-icon">🎭</div>
+      <div class="proj-title">Face Mask Detection</div>
+      <div class="proj-desc">Real-time mask detection using MobileNetV2 transfer learning. Achieves 98% accuracy in varied lighting conditions. Evaluated on custom 3K image dataset.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">TensorFlow</span>
+        <span class="proj-tag">MobileNetV2</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Computer Vision</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="viz">
+      <div class="proj-icon">🌆</div>
+      <div class="proj-title">Urban Air Quality Analysis</div>
+      <div class="proj-desc">Geospatial EDA of PM2.5 pollution across 40 Indian cities. Choropleth maps, seasonal decomposition, and correlation analysis with traffic/weather variables.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">GeoPandas</span>
+        <span class="proj-tag">Folium</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Geo Analysis</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+
+    <a href="https://github.com/yourusername/project" target="_blank" class="proj-card" data-category="ml">
+      <div class="proj-icon">⚡</div>
+      <div class="proj-title">Energy Consumption Forecasting</div>
+      <div class="proj-desc">LSTM + Prophet hybrid model for 30-day ahead energy demand forecasting. MAPE of 3.2% on holdout set, with uncertainty intervals for grid planning.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">LSTM</span>
+        <span class="proj-tag">Prophet</span>
+        <span class="proj-tag orange">Notebook</span>
+      </div>
+      <div class="proj-footer">
+        <span class="proj-type">Notebook · Forecasting</span>
+        <span class="proj-link">View on GitHub →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="background: var(--surface); max-width: 100%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-header">
+      <span class="section-num"></span>
+      <h2>About Me</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I spent <strong>1.5 years in Supply Chain Management</strong> before discovering that the most interesting problems at my job were the data problems. That curiosity turned into a full career transition into data science.</p>
+        <p>My background in <strong>Supply Chain Management</strong> means I don't just build models — I understand the business context they operate in, the constraints that matter, and how to communicate results to non-technical stakeholders.</p>
+        <p>I'm particularly drawn to <strong>NLP and LLMs</strong> — the pace of development right now is extraordinary, and I'm excited to be building in that space. Outside of that, I love anything involving messy, real-world datasets that don't come in pre-cleaned CSVs.</p>
+        <p>Currently <strong>open to full-time data science roles</strong> in India</p>
+      </div>
+      <div class="skills-grid">
+        <div>
+          <div class="skill-group-label">ML & AI</div>
+          <div class="skill-pills">
+            <span class="skill-pill">Scikit-learn</span>
+            <span class="skill-pill">XGBoost</span>
+            <span class="skill-pill">PyTorch</span>
+            <span class="skill-pill">TensorFlow</span>
+            <span class="skill-pill">Optuna</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-label">NLP & LLMs</div>
+          <div class="skill-pills">
+            <span class="skill-pill">HuggingFace</span>
+            <span class="skill-pill">LangChain</span>
+            <span class="skill-pill">BERT / T5</span>
+            <span class="skill-pill">FAISS</span>
+            <span class="skill-pill">spaCy</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-label">Data & Visualization</div>
+          <div class="skill-pills">
+            <span class="skill-pill">Pandas</span>
+            <span class="skill-pill">NumPy</span>
+            <span class="skill-pill">Plotly</span>
+            <span class="skill-pill">Seaborn</span>
+            <span class="skill-pill">SQL</span>
+            <span class="skill-pill">Power BI</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-label">Deployment & Tools</div>
+          <div class="skill-pills">
+            <span class="skill-pill">Streamlit</span>
+            <span class="skill-pill">FastAPI</span>
+            <span class="skill-pill">Docker</span>
+            <span class="skill-pill">Git / GitHub</span>
+            <span class="skill-pill">HF Spaces</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="max-width: 1100px; margin: 0 auto; padding: 6rem 2.5rem;">
+  <div class="section-header">
+    <span class="section-num"></span>
+    <h2>Get In Touch</h2>
+  </div>
+  <div class="contact-box">
+    <h3>Let's build something<br>together.</h3>
+    <p>I'm actively looking for data science opportunities and always happy to chat about interesting projects, collaborations, or just talk shop about NLP and ML.</p>
+    <div class="contact-links">
+      <a href="mailto:Rishabhanand0200@email.com" class="btn btn-primary">Send Me an Email</a>
+      <a href="https://www.linkedin.com/in/rishabh-anand-844097211/" target="_blank" class="btn btn-outline">LinkedIn ↗</a>
+      <a href="https://github.com/Rishu0200" target="_blank" class="btn btn-outline">GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Rishabh Anand</span>
+  <span>Built with HTML · Hosted on GitHub Pages</span>
+</footer>
+
+<script>
+function filterProjects(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.proj-card').forEach(card => {
+    const cats = card.getAttribute('data-category') || '';
+    if (cat === 'all' || cats.includes(cat)) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
